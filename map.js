@@ -106,4 +106,6 @@ export function initMap() {
     if (drawMode) setDrawMode(false)
     onBboxSelected()
   })
+
+  L.control.locate().addTo(map)
 }
