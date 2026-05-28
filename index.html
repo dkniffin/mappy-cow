@@ -980,7 +980,7 @@ if(it.entrytype===1&&it.category===0){
         var city = esc((c.osm && c.osm.tags && c.osm.tags['addr:city']) || '')
         var lat = c.hc ? parseFloat(c.hc.lat).toFixed(5) : (c.osm && c.osm.lat ? c.osm.lat.toFixed(5) : '')
         var lng = c.hc ? parseFloat(c.hc.lng).toFixed(5) : (c.osm && c.osm.lon ? c.osm.lon.toFixed(5) : '')
-        var hcUrl = (c.hc && c.hc.pretty_url) ? 'https://www.happycow.net/reviews/' + c.hc.pretty_url : '#'
+        var hcUrl = (c.hc && c.hc.pretty_url) ? 'https://www.happycow.net/reviews/' + esc(c.hc.pretty_url) : '#'
         var badge, actions
         if (c.status === 'missing') {
           badge = '<span class="badge bm">Missing from OSM</span>'
@@ -998,7 +998,7 @@ if(it.entrytype===1&&it.category===0){
           if (c.hcPartial && c.hcPartial.pretty_url) {
             var partialLabels = { 'vegan-rest': 'Vegan restaurant', 'veg-rest': 'Vegetarian restaurant', 'veg-opt-rest': 'Veg-options restaurant', 'health-store': 'Health store', 'veg-store': 'Veg store', 'bakery': 'Bakery', 'bnb': 'B&B', 'delivery': 'Delivery', 'catering': 'Catering', 'org': 'Organization', 'farmers-mkt': "Farmer's market", 'food-truck': 'Food truck', 'mkt-vendor': 'Market vendor', 'ice-cream': 'Ice cream', 'juice-bar': 'Juice bar', 'professional': 'Professional', 'coffee-tea': 'Coffee & tea', 'spa': 'Spa', 'other': 'Other' }
             var partialCat = partialLabels[c.hcPartial.hc_category] || c.hcPartial.hc_category || 'other'
-            actions += ' &middot; <a href="https://www.happycow.net/reviews/' + c.hcPartial.pretty_url + '" target="_blank">HappyCow (' + partialCat + ')</a>'
+            actions += ' &middot; <a href="https://www.happycow.net/reviews/' + esc(c.hcPartial.pretty_url) + '" target="_blank">HappyCow (' + esc(partialCat) + ')</a>'
           }
         }
         var cTd = showCity ? '<td>' + city + '</td>' : ''
