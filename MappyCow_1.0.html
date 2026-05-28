@@ -1,0 +1,676 @@
+<!-- MappyCow version 1.0 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cGF0aCBkPSJNNTAgODUgQzUwIDg1IDE1IDYwIDE1IDM1IEMxNSAyMCAyNyAxMCA1MCAzMCBDNzMgMTAgODUgMjAgODUgMzUgQzg1IDYwIDUwIDg1IDUwIDg1WiIgZmlsbD0iIzJkN2EzYSIvPjwvc3ZnPg==">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MappyCow</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;color:#1a1a1a;background:#f5f5f0;padding:2rem}
+h1{font-size:22px;font-weight:500;margin-bottom:.25rem}
+h2{font-size:17px;font-weight:500;margin-bottom:.75rem}
+.sub{color:#666;margin-bottom:2rem;font-size:14px}
+.card{background:#fff;border:.5px solid #ddd;border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.25rem}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:.75rem}
+.sn{background:#1a1a1a;color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;flex-shrink:0}
+.sn.done{background:#2d7a3a}
+pre{background:#f5f5f0;border:.5px solid #ddd;border-radius:8px;padding:1rem;font-size:11.5px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;margin:.75rem 0;max-height:200px;overflow-y:auto}
+button{padding:8px 16px;border:.5px solid #bbb;border-radius:8px;background:#fff;cursor:pointer;font-size:14px;transition:background .15s}
+button:hover{background:#f0f0f0}
+button.primary{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+button.primary:hover{background:#333}
+button:disabled{opacity:.4;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:1rem 0}
+.stat{background:#f5f5f0;border-radius:8px;padding:.75rem 1rem}
+.sl{font-size:12px;color:#666}
+.sv{font-size:22px;font-weight:500}
+.sv.green{color:#2d7a3a}
+.sv.orange{color:#b85c00}
+.sv.red{color:#b52b2b}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px 10px;border-bottom:1px solid #ddd;font-weight:500;color:#444;background:#fafaf8;position:sticky;top:0}
+td{padding:7px 10px;border-bottom:.5px solid #eee;vertical-align:top}
+tr:hover td{background:#fafaf8}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.bm{background:#fde8e8;color:#b52b2b}
+.bf{background:#e4f5e6;color:#2d7a3a}
+.bo{background:#fff3e0;color:#b85c00}
+a{color:#185fa5;text-decoration:none}
+a:hover{text-decoration:underline}
+.tw{overflow-x:auto;max-height:500px;overflow-y:auto;border:.5px solid #ddd;border-radius:8px;margin-top:1rem}
+.fr{display:flex;align-items:center;gap:12px;margin-bottom:.75rem;flex-wrap:wrap}
+.fr input[type=text]{padding:6px 10px;border:.5px solid #bbb;border-radius:6px;font-size:13px;width:200px}
+select{padding:6px 10px;border:.5px solid #bbb;border-radius:6px;font-size:13px;background:#fff;max-width:300px}
+#rs{display:none}
+#map{height:380px;border-radius:8px;border:.5px solid #ddd;margin-bottom:.75rem}
+#bbox-info{font-size:13px;font-family:monospace;min-height:20px;margin-top:.4rem;color:#2d7a3a}
+.draw-ctrl a{
+  background-color:#fff;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='2' y='2' width='16' height='16' rx='1' fill='none' stroke='%23444' stroke-width='1.8'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:center;background-size:16px;
+  display:block;width:26px;height:26px;
+}
+.draw-ctrl a.active{background-color:#2d7a3a;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='2' y='2' width='16' height='16' rx='1' fill='none' stroke='%23fff' stroke-width='1.8'/%3E%3C/svg%3E");
+}
+/* Settings step */
+.settings-cols{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+@media(max-width:620px){.settings-cols{grid-template-columns:1fr}}
+.settings-section-title{font-size:13px;font-weight:600;color:#444;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.6rem}
+.cb-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}
+.cb-grid label{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;padding:2px 0}
+.cb-grid input[type=checkbox]{width:14px;height:14px;cursor:pointer;accent-color:#2d7a3a}
+.cb-section-label{font-size:11px;color:#888;margin-top:.6rem;margin-bottom:.2rem;grid-column:1/-1}
+/* OSM tag builder */
+.tag-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.tag-row input{padding:5px 8px;border:.5px solid #bbb;border-radius:6px;font-size:13px;font-family:monospace}
+.tag-key{width:160px}
+.tag-val{width:140px}
+.tag-eq{color:#888;font-size:14px;flex-shrink:0}
+.tag-del{padding:4px 8px;font-size:16px;line-height:1;color:#888;border-color:#ddd}
+.tag-del:hover{color:#b52b2b;background:#fde8e8;border-color:#f5c6c6}
+.add-tag-btn{font-size:13px;padding:5px 12px;margin-top:2px}
+</style>
+</head>
+<body>
+<h1>MappyCow</h1>
+<p class="sub">Compare HappyCow to OpenStreetMap</p>
+
+<!-- HC script template (unchanged) -->
+<textarea id="hc-tpl" style="display:none">(async function(){
+  var latMin=LAT_MIN,latMax=LAT_MAX,lngMin=LNG_MIN,lngMax=LNG_MAX,step=STEP;
+  var results={},done=0;
+  var tot=Math.ceil((latMax-latMin)/step)*Math.ceil((lngMax-lngMin)/step);
+  for(var lat=latMin;lat<latMax;lat=Math.round((lat+step)*1000)/1000){
+    for(var lng=lngMin;lng<lngMax;lng=Math.round((lng+step)*1000)/1000){
+      var clat=(lat+step/2).toFixed(4),clng=(lng+step/2).toFixed(4);
+      var lax=Math.round((lat+step)*1000)/1000,lnx=Math.round((lng+step)*1000)/1000;
+      var url="/ajax/venues/map?location=area&zoom=10&clat="+clat+"&clng="+clng+"&latMin="+lat+"&latMax="+lax+"&lngMin="+lng+"&lngMax="+lnx;
+      try{
+        var r=await fetch(url,{headers:{"x-requested-with":"XMLHttpRequest"}});
+        var d=await r.json();
+        var items=(d&&d.results&&d.results.items)?d.results.items:[];
+        for(var i=0;i<items.length;i++){
+          var it=items[i],ilat=parseFloat(it.lat),ilng=parseFloat(it.lng);
+          if(ilat>=latMin&&ilat<=latMax&&ilng>=lngMin&&ilng<=lngMax&&!results[it.id]){
+if(it.entrytype===1&&it.category===0){
+            it.hc_category=(it.vegan===1&&it.vegonly===1)?'vegan-rest':(it.vegonly===1?'veg-rest':'veg-opt-rest');
+          } else {
+            var cm={1:'health-store',2:'veg-store',3:'bakery',4:'bnb',5:'delivery',6:'catering',7:'org',8:'farmers-mkt',10:'food-truck',11:'mkt-vendor',12:'ice-cream',13:'juice-bar',14:'professional',15:'coffee-tea',16:'spa',99:'other'};
+            it.hc_category=cm[it.category]||('e'+it.entrytype+'c'+it.category);
+          }
+            results[it.id]=it;
+          }
+        }
+        done++;
+        var allVals=Object.values(results),catCounts={};
+        allVals.forEach(function(x){catCounts[x.hc_category]=(catCounts[x.hc_category]||0)+1;});
+        var HC_CAT_ORDER=[
+    ['vegan-rest','Vegan restaurant'],['veg-rest','Vegetarian restaurant'],['veg-opt-rest','Veg-options restaurant'],
+    ['health-store','Health store'],['veg-store','Veg store'],['bakery','Bakery'],['bnb','B&B'],
+    ['delivery','Delivery'],['catering','Catering'],['org','Organization'],['farmers-mkt',"Farmer's market"],
+    ['food-truck','Food truck'],['mkt-vendor','Market vendor'],['ice-cream','Ice cream'],
+    ['juice-bar','Juice bar'],['professional','Professional'],['coffee-tea','Coffee & tea'],['spa','Spa'],['other','Other']
+  ];
+        var parts=HC_CAT_ORDER.filter(function(e){return catCounts[e[0]];}).map(function(e){return catCounts[e[0]]+" "+e[1];});
+        console.log("Tile "+done+"/"+tot+" - "+allVals.length+" total: "+parts.join(", "));
+      }catch(e){console.error("Tile error",lat,lng,e);}
+      await new Promise(function(r){setTimeout(r,700);});
+    }
+  }
+  var data=Object.values(results);
+  var blob=new Blob([JSON.stringify(data)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="happycow.json";a.click();
+  var catCounts={};
+  data.forEach(function(x){catCounts[x.hc_category]=(catCounts[x.hc_category]||0)+1;});
+  var HC_CAT_ORDER=[
+    ['vegan-rest','Vegan restaurant'],['veg-rest','Vegetarian restaurant'],['veg-opt-rest','Veg-options restaurant'],
+    ['health-store','Health store'],['veg-store','Veg store'],['bakery','Bakery'],['bnb','B&B'],
+    ['delivery','Delivery'],['catering','Catering'],['org','Organization'],['farmers-mkt',"Farmer's market"],
+    ['food-truck','Food truck'],['mkt-vendor','Market vendor'],['ice-cream','Ice cream'],
+    ['juice-bar','Juice bar'],['professional','Professional'],['coffee-tea','Coffee & tea'],['spa','Spa'],['other','Other']
+  ];
+  var parts=HC_CAT_ORDER.filter(function(e){return catCounts[e[0]];}).map(function(e){return catCounts[e[0]]+" "+e[1];});
+  console.log("Done! "+data.length+" total: "+parts.join(", "));
+})();</textarea>
+
+<!-- Step 1: Compare settings -->
+<div class="card">
+  <div class="sh"><div class="sn">1</div><h2>Compare settings</h2></div>
+  <div class="settings-cols">
+
+    <!-- HC categories -->
+    <div>
+      <div class="settings-section-title">HappyCow categories to compare</div>
+      <div class="cb-grid" id="hc-cats">
+        <div class="cb-section-label">Restaurants</div>
+        <label><input type="checkbox" id="hc-cat-vegan-rest" checked onchange="maybeCompare()"> Vegan restaurant</label>
+        <label><input type="checkbox" id="hc-cat-veg-rest" onchange="maybeCompare()"> Vegetarian restaurant</label>
+        <label><input type="checkbox" id="hc-cat-veg-opt-rest" onchange="maybeCompare()"> Veg-options restaurant</label>
+        <div class="cb-section-label">Other establishments</div>
+        <label><input type="checkbox" id="hc-cat-health-store" onchange="maybeCompare()"> Health store</label>
+        <label><input type="checkbox" id="hc-cat-veg-store" onchange="maybeCompare()"> Veg store</label>
+        <label><input type="checkbox" id="hc-cat-bakery" onchange="maybeCompare()"> Bakery</label>
+        <label><input type="checkbox" id="hc-cat-bnb" onchange="maybeCompare()"> B&amp;B</label>
+        <label><input type="checkbox" id="hc-cat-delivery" onchange="maybeCompare()"> Delivery</label>
+        <label><input type="checkbox" id="hc-cat-catering" onchange="maybeCompare()"> Catering</label>
+        <label><input type="checkbox" id="hc-cat-org" onchange="maybeCompare()"> Organization</label>
+        <label><input type="checkbox" id="hc-cat-farmers-mkt" onchange="maybeCompare()"> Farmer's market</label>
+        <label><input type="checkbox" id="hc-cat-food-truck" onchange="maybeCompare()"> Food truck</label>
+        <label><input type="checkbox" id="hc-cat-mkt-vendor" onchange="maybeCompare()"> Market vendor</label>
+        <label><input type="checkbox" id="hc-cat-ice-cream" onchange="maybeCompare()"> Ice cream</label>
+        <label><input type="checkbox" id="hc-cat-juice-bar" onchange="maybeCompare()"> Juice bar</label>
+        <label><input type="checkbox" id="hc-cat-professional" onchange="maybeCompare()"> Professional</label>
+        <label><input type="checkbox" id="hc-cat-coffee-tea" onchange="maybeCompare()"> Coffee &amp; tea</label>
+        <label><input type="checkbox" id="hc-cat-spa" onchange="maybeCompare()"> Spa</label>
+        <label><input type="checkbox" id="hc-cat-other" onchange="maybeCompare()"> Other</label>
+      </div>
+    </div>
+
+    <!-- OSM tags -->
+    <div>
+      <div class="settings-section-title">OSM tags to fetch</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:.7rem;flex-wrap:wrap">
+        <label style="font-size:13px;font-weight:500">Match:</label>
+        <label style="display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer">
+          <input type="radio" name="osm-logic" id="osm-and" value="and" checked onchange="updateScripts()">
+          <span><strong>ALL</strong> tags (AND) — <em>narrows results</em></span>
+        </label>
+        <label style="display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer">
+          <input type="radio" name="osm-logic" id="osm-or" value="or" onchange="updateScripts()">
+          <span><strong>ANY</strong> tag (OR) — <em>widens results</em></span>
+        </label>
+      </div>
+      <p style="font-size:12px;color:#888;margin-bottom:.6rem">Leave value empty to match any value for that key.</p>
+      <div id="osm-tag-list"></div>
+      <button class="add-tag-btn" onclick="addOSMTag('','')">+ Add tag</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Step 2: Select area -->
+<div class="card">
+  <div class="sh"><div class="sn" id="n2">2</div><h2>Select area</h2></div>
+  <p style="font-size:14px;color:#555;margin-bottom:.5rem">Click the <strong>rectangle button</strong> below the zoom controls to enter draw mode, then drag to select. You can also hold <strong>Shift and drag</strong> at any time.</p>
+  <div id="map"></div>
+  <div id="bbox-info">No area selected yet.</div>
+</div>
+
+<!-- Step 3: Scrape HappyCow -->
+<div class="card">
+  <div class="sh"><div class="sn" id="n3">3</div><h2>Scrape HappyCow</h2></div>
+  <p style="font-size:14px;color:#555;margin-bottom:.75rem">Go to <a href="https://www.happycow.net/veggiemap/" target="_blank">happycow.net/veggiemap</a>, open the console with <strong>F12 → Console</strong>, paste the script and press Enter.</p>
+  <pre id="hc-script">Select an area above to generate the script.</pre>
+  <button style="font-size:12px;padding:4px 10px" onclick="copyScript('hc-script','n3',this)">Copy script</button>
+</div>
+
+<!-- Step 4: Upload HC JSON -->
+<div class="card">
+  <div class="sh"><div class="sn" id="n4">4</div><h2>Upload happycow.json</h2></div>
+  <input type="file" id="hc-file" accept=".json" onchange="loadHC(this)">
+  <p class="prog" id="hc-stat"></p>
+</div>
+
+<!-- Step 5: Fetch OSM -->
+<div class="card">
+  <div class="sh"><div class="sn" id="n5">5</div><h2>Fetch OSM data</h2></div>
+  <p style="font-size:14px;color:#555;margin-bottom:.75rem">Open <a href="https://www.openstreetmap.org" target="_blank">openstreetmap.org</a> in a browser tab, open the console with <strong>F12 → Console</strong>, paste the script and press Enter. It must be openstreetmap.org specifically — other sites will block the request.</p>
+  <pre id="osm-script">Select an area and configure OSM tags above to generate the script.</pre>
+  <button style="font-size:12px;padding:4px 10px" onclick="copyScript('osm-script','n5',this)">Copy script</button>
+</div>
+
+<!-- Step 6: Upload OSM JSON -->
+<div class="card">
+  <div class="sh"><div class="sn" id="n6">6</div><h2>Upload osm.json</h2></div>
+  <input type="file" id="osm-file" accept=".json" onchange="loadOSM(this)">
+  <p class="prog" id="osm-stat"></p>
+</div>
+
+<!-- Results -->
+<div id="rs">
+<div class="card">
+  <h2>Results</h2>
+  <div class="stats">
+    <div class="stat"><div class="sl">HappyCow (selected categories)</div><div class="sv" id="shc">-</div></div>
+    <div class="stat"><div class="sl">OSM (specified tags)</div><div class="sv" id="sosm">-</div></div>
+    <div class="stat"><div class="sl">Found in OSM</div><div class="sv green" id="smat">-</div></div>
+    <div class="stat"><div class="sl">Missing from OSM</div><div class="sv red" id="smis">-</div></div>
+    <div class="stat"><div class="sl">OSM only</div><div class="sv orange" id="sonly">-</div></div>
+  </div>
+  <div class="fr">
+    <input type="text" id="srch" placeholder="Search by name..." oninput="renderTable()">
+    <select id="ftype" onchange="renderTable()">
+      <option value="missing">Missing from OSM</option>
+      <option value="match">Found in OSM</option>
+      <option value="osm-only">OSM only</option>
+      <option value="all">All</option>
+    </select>
+    <button onclick="exportCSV()">Export CSV</button>
+  </div>
+  <div class="tw"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+  <p style="font-size:12px;color:#888;margin-top:.5rem" id="rcount"></p>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+var hcData=[], osmData=[], compared=[], selectedBbox=null;
+
+// ── HC CATEGORY DEFINITIONS ────────────────────────────────────
+// Each entry: {id, match(hcEntry) → bool}
+// match uses the raw fields from the HappyCow JSON
+var HC_CATS=[
+  {id:'vegan-rest',    match:function(h){return h.entrytype===1&&h.category===0&&h.vegan===1&&h.vegonly===1;}},
+  {id:'veg-rest',      match:function(h){return h.entrytype===1&&h.category===0&&h.vegan!==1&&h.vegonly===1;}},
+  {id:'veg-opt-rest',  match:function(h){return h.entrytype===1&&h.category===0&&h.vegan!==1&&h.vegonly!==1;}},
+  {id:'health-store',  match:function(h){return h.entrytype===2&&h.category===1;}},
+  {id:'veg-store',     match:function(h){return h.entrytype===2&&h.category===2;}},
+  {id:'bakery',        match:function(h){return h.entrytype===2&&h.category===3;}},
+  {id:'bnb',           match:function(h){return h.entrytype===2&&h.category===4;}},
+  {id:'delivery',      match:function(h){return h.entrytype===2&&h.category===5;}},
+  {id:'catering',      match:function(h){return h.entrytype===2&&h.category===6;}},
+  {id:'org',           match:function(h){return h.entrytype===2&&h.category===7;}},
+  {id:'farmers-mkt',   match:function(h){return h.entrytype===2&&h.category===8;}},
+  {id:'food-truck',    match:function(h){return h.entrytype===2&&h.category===10;}},
+  {id:'mkt-vendor',    match:function(h){return h.entrytype===2&&h.category===11;}},
+  {id:'ice-cream',     match:function(h){return h.entrytype===2&&h.category===12;}},
+  {id:'juice-bar',     match:function(h){return h.entrytype===2&&h.category===13;}},
+  {id:'professional',  match:function(h){return h.entrytype===2&&h.category===14;}},
+  {id:'coffee-tea',    match:function(h){return h.entrytype===2&&h.category===15;}},
+  {id:'spa',           match:function(h){return h.entrytype===2&&h.category===16;}},
+  {id:'other',         match:function(h){return h.entrytype===2&&h.category===99;}}
+];
+
+function getSelectedCats(){
+  return HC_CATS.filter(function(cat){
+    var cb=document.getElementById('hc-cat-'+cat.id);
+    return cb&&cb.checked;
+  });
+}
+
+function hcMatches(hc, cats){
+  return cats.some(function(cat){return cat.match(hc);});
+}
+
+// ── OSM TAG BUILDER ────────────────────────────────────────────
+function addOSMTag(key, val){
+  var list=document.getElementById('osm-tag-list');
+  var row=document.createElement('div');
+  row.className='tag-row';
+  row.innerHTML=
+    '<input class="tag-key" type="text" placeholder="key" value="'+esc(key)+'" oninput="updateScripts()">'+
+    '<span class="tag-eq">=</span>'+
+    '<input class="tag-val" type="text" placeholder="value (optional)" value="'+esc(val)+'" oninput="updateScripts()">'+
+    '<button class="tag-del" onclick="removeOSMTag(this)" title="Remove tag">×</button>';
+  list.appendChild(row);
+  updateScripts();
+}
+
+function removeOSMTag(btn){
+  btn.parentElement.remove();
+  updateScripts();
+}
+
+function getOSMTags(){
+  var tags=[];
+  document.querySelectorAll('.tag-row').forEach(function(row){
+    var k=row.querySelector('.tag-key').value.trim();
+    var v=row.querySelector('.tag-val').value.trim();
+    if(k) tags.push({k:k,v:v});
+  });
+  return tags;
+}
+
+// Build the OSM console script from current tags + bbox
+function buildOSMScript(){
+  if(!selectedBbox) return 'Select an area above to generate the script.';
+  var tags=getOSMTags();
+  if(!tags.length) return 'Add at least one OSM tag above.';
+  var b=selectedBbox;
+  var isOr=document.getElementById('osm-or')&&document.getElementById('osm-or').checked;
+  var bbox=b[0]+','+b[1]+','+b[2]+','+b[3];
+  var queryLines=['[out:json][timeout:180];','('];
+  tags.forEach(function(t){
+    var k=t.k.replace(/\\/g,'\\\\').replace(/"/g,'\\"');
+    var v=t.v.replace(/\\/g,'\\\\').replace(/"/g,'\\"');
+    var filter=v?'["'+k+'"="'+v+'"]':'["'+k+'"]';
+    if(isOr){
+      // OR: each tag is a separate union clause for both node and way
+      queryLines.push('  node'+filter+'('+bbox+');');
+      queryLines.push('  way'+filter+'('+bbox+');');
+    }
+  });
+  if(!isOr){
+    // AND: all filters chained on the same node/way line
+    var andFilter=tags.map(function(t){
+      var k=t.k.replace(/\\/g,'\\\\').replace(/"/g,'\\"');
+      var v=t.v.replace(/\\/g,'\\\\').replace(/"/g,'\\"');
+      return v?'["'+k+'"="'+v+'"]':'["'+k+'"]';
+    }).join('');
+    queryLines.push('  node'+andFilter+'('+bbox+');');
+    queryLines.push('  way'+andFilter+'('+bbox+');');
+  }
+  queryLines.push(');');
+  queryLines.push('out center;');
+  var query=queryLines.join('\n');
+  return [
+    '(async function(){',
+    '  var endpoints=[',
+    "    'https://overpass.openstreetmap.fr/api/interpreter',",
+    "    'https://overpass-api.de/api/interpreter',",
+    "    'https://lz4.overpass-api.de/api/interpreter'",
+    '  ];',
+    '  var q='+JSON.stringify(query)+';',
+    '  var elements=null;',
+    '  for(var i=0;i<endpoints.length;i++){',
+    '    try{',
+    '      console.log("Querying "+endpoints[i]+"...");',
+    "      var r=await fetch(endpoints[i],{method:'POST',body:'data='+encodeURIComponent(q)});",
+    '      var d=await r.json();',
+    '      if(d.elements){elements=d.elements;break;}',
+    "    }catch(e){console.warn('Failed:',e.message);}",
+    '  }',
+    "  if(!elements){console.error('All endpoints failed.');return;}",
+    "  var blob=new Blob([JSON.stringify(elements)],{type:'application/json'});",
+    "  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='osm.json';a.click();",
+    '  console.log("Done! "+elements.length+" OSM elements.");',
+    '})();'
+  ].join('\n');
+}
+
+// Initialise with the default tag
+addOSMTag('diet:vegan','only');
+
+// ── MAP ────────────────────────────────────────────────────────
+var map=L.map('map').setView([20,10],2);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{
+  attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/">CARTO</a>',
+  subdomains:'abcd',maxZoom:19
+}).addTo(map);
+
+var drawMode=false,isDrawing=false,drawStart=null,selRect=null;
+
+var RectBtn=L.Control.extend({
+  options:{position:'topleft'},
+  onAdd:function(){
+    var wrap=L.DomUtil.create('div','leaflet-bar leaflet-control draw-ctrl');
+    var a=L.DomUtil.create('a','',wrap);
+    a.id='draw-btn';a.href='#';a.title='Draw selection rectangle';
+    L.DomEvent.on(wrap,'click',function(e){
+      L.DomEvent.stopPropagation(e);L.DomEvent.preventDefault(e);
+      setDrawMode(!drawMode);
+    });
+    L.DomEvent.disableClickPropagation(wrap);
+    return wrap;
+  }
+});
+map.addControl(new RectBtn());
+
+function setDrawMode(on){
+  drawMode=on;
+  var a=document.getElementById('draw-btn');
+  if(on){a.classList.add('active');map.dragging.disable();map.getContainer().style.cursor='crosshair';}
+  else{a.classList.remove('active');map.dragging.enable();map.getContainer().style.cursor='';}
+}
+
+map.on('mousedown',function(e){
+  var shiftDraw=e.originalEvent.shiftKey&&!drawMode;
+  if(!drawMode&&!shiftDraw)return;
+  if(shiftDraw)map.dragging.disable();
+  isDrawing=true;drawStart=e.latlng;
+  if(selRect){map.removeLayer(selRect);selRect=null;}
+});
+map.on('mousemove',function(e){
+  if(!isDrawing||!drawStart)return;
+  if(selRect)map.removeLayer(selRect);
+  selRect=L.rectangle([drawStart,e.latlng],{color:'#2d7a3a',weight:2,fillOpacity:0.12}).addTo(map);
+});
+map.on('mouseup',function(e){
+  if(!isDrawing)return;
+  isDrawing=false;
+  if(!e.originalEvent.shiftKey&&!drawMode)map.dragging.enable();
+  if(!drawStart)return;
+  var a=e.latlng;
+  var lat1=Math.min(drawStart.lat,a.lat),lat2=Math.max(drawStart.lat,a.lat);
+  var lon1=Math.min(drawStart.lng,a.lng),lon2=Math.max(drawStart.lng,a.lng);
+  drawStart=null;
+  if(lat2-lat1<0.005||lon2-lon1<0.005){if(selRect){map.removeLayer(selRect);selRect=null;}return;}
+  selectedBbox=[parseFloat(lat1.toFixed(4)),parseFloat(lon1.toFixed(4)),parseFloat(lat2.toFixed(4)),parseFloat(lon2.toFixed(4))];
+  if(drawMode)setDrawMode(false);
+  onBboxSelected();
+});
+
+function onBboxSelected(){
+  var b=selectedBbox,step=calcStep(b);
+  var tiles=Math.ceil((b[2]-b[0])/step)*Math.ceil((b[3]-b[1])/step);
+  var mins=Math.max(1,Math.round(tiles*0.7/60));
+  document.getElementById('bbox-info').textContent='S '+b[0]+'  W '+b[1]+'  N '+b[2]+'  E '+b[3]+'  —  ~'+tiles+' tiles, ~'+mins+' min';
+  document.getElementById('n2').className='sn done';
+  updateScripts();
+}
+
+function calcStep(b){
+  var a=(b[2]-b[0])*(b[3]-b[1]);
+  if(a<5)return 0.5;if(a<50)return 1.0;if(a<300)return 2.0;return 3.0;
+}
+
+function updateScripts(){
+  if(!selectedBbox)return;
+  var b=selectedBbox,step=calcStep(b);
+  var hcTpl=document.getElementById('hc-tpl').value;
+  document.getElementById('hc-script').textContent=hcTpl
+    .replace(/LAT_MIN/g,b[0]).replace(/LAT_MAX/g,b[2])
+    .replace(/LNG_MIN/g,b[1]).replace(/LNG_MAX/g,b[3])
+    .replace(/STEP/g,step);
+  document.getElementById('osm-script').textContent=buildOSMScript();
+}
+
+function copyScript(preId,stepId,btn){
+  var text=document.getElementById(preId).textContent||'';
+  if(!text.trim()||text.startsWith('Select')||text.startsWith('Add'))return;
+  navigator.clipboard.writeText(text.trim()).then(function(){
+    btn.textContent='Copied!';
+    document.getElementById(stepId).className='sn done';
+    setTimeout(function(){btn.textContent='Copy script';},2000);
+  });
+}
+
+// ── FILE LOADING ───────────────────────────────────────────────
+function loadHC(input){
+  var file=input.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      hcData=JSON.parse(e.target.result);
+      var orderedCats=[
+        ['vegan-rest','Vegan restaurant'],['veg-rest','Vegetarian restaurant'],['veg-opt-rest','Veg-options restaurant'],
+        ['health-store','Health store'],['veg-store','Veg store'],['bakery','Bakery'],['bnb','B&B'],
+        ['delivery','Delivery'],['catering','Catering'],['org','Organization'],['farmers-mkt',"Farmer's market"],
+        ['food-truck','Food truck'],['mkt-vendor','Market vendor'],['ice-cream','Ice cream'],
+        ['juice-bar','Juice bar'],['professional','Professional'],['coffee-tea','Coffee & tea'],['spa','Spa'],['other','Other']
+      ];
+      var counts={};
+      hcData.forEach(function(x){var k=x.hc_category||'other';counts[k]=(counts[k]||0)+1;});
+      var parts=orderedCats.filter(function(e){return counts[e[0]];}).map(function(e){return counts[e[0]]+' '+e[1];});
+      document.getElementById('hc-stat').textContent=hcData.length+' entries loaded: '+parts.join(', ');
+      document.getElementById('n4').className='sn done';
+      maybeCompare();
+    }catch(err){document.getElementById('hc-stat').textContent='Error: '+err.message;}
+  };
+  reader.readAsText(file);
+}
+
+function loadOSM(input){
+  var file=input.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      var raw=JSON.parse(e.target.result);
+      var elements=Array.isArray(raw)?raw:(raw.elements||[]);
+      osmData=elements.map(function(el){
+        var lat=el.lat||(el.center&&el.center.lat);
+        var lon=el.lon||(el.center&&el.center.lon);
+        return{id:el.id,name:(el.tags&&el.tags.name)||'',lat:lat,lon:lon,tags:el.tags||{},type:el.type};
+      }).filter(function(el){return el.name&&el.lat&&el.lon;});
+      document.getElementById('osm-stat').textContent=osmData.length+' entries loaded from '+file.name;
+      document.getElementById('n6').className='sn done';
+      maybeCompare();
+    }catch(err){document.getElementById('osm-stat').textContent='Error: '+err.message;}
+  };
+  reader.readAsText(file);
+}
+
+function maybeCompare(){if(hcData.length&&osmData.length)compareData();}
+
+// ── COMPARISON ─────────────────────────────────────────────────
+function hav(a,b,c,d){
+  var R=6371000,dl=(c-a)*Math.PI/180,dn=(d-b)*Math.PI/180;
+  var x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dn/2)*Math.sin(dn/2);
+  return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+}
+function nsim(a,b){
+  a=a.toLowerCase().replace(/[^a-z0-9]/g,'');b=b.toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(a===b)return 1;if(a.includes(b)||b.includes(a))return 0.8;return 0;
+}
+
+function compareData(){
+  compared=[];
+  var b=selectedBbox;
+  var selectedCats=getSelectedCats();
+
+  // All HC entries in bbox
+  var allHC=hcData.filter(function(hc){
+    if(!hc.lat||!hc.lng)return false;
+    var la=parseFloat(hc.lat),lo=parseFloat(hc.lng);
+    if(!b)return true;
+    return la>=b[0]&&la<=b[2]&&lo>=b[1]&&lo<=b[3];
+  });
+
+  // Split by whether they match the user's selected categories
+  var primary=allHC.filter(function(hc){return hcMatches(hc,selectedCats);});
+  var secondary=allHC.filter(function(hc){return !hcMatches(hc,selectedCats);});
+
+  // ── One-to-one primary matching (greedy best-score) ───────────
+  var candidates=[];
+  primary.forEach(function(hc,hi){
+    var lat=parseFloat(hc.lat),lng=parseFloat(hc.lng);
+    osmData.forEach(function(o,oi){
+      var d=hav(lat,lng,o.lat,o.lon);if(d>300)return;
+      var ns=nsim(hc.name||'',o.name),sc=(1-d/300)*0.5+ns*0.5;
+      if(d<80||ns>0.7)candidates.push({sc:sc,hi:hi,oi:oi,dist:Math.round(d)});
+    });
+  });
+  candidates.sort(function(a,b){return b.sc-a.sc;});
+  var usedHC={},usedOSM={},matchedOSM={};
+  candidates.forEach(function(p){
+    if(usedHC[p.hi]||usedOSM[p.oi])return;
+    usedHC[p.hi]=true;usedOSM[p.oi]=true;
+    matchedOSM[osmData[p.oi].id]=true;
+    compared.push({status:'match',hc:primary[p.hi],osm:osmData[p.oi],dist:p.dist});
+  });
+  primary.forEach(function(hc,hi){
+    if(!usedHC[hi])compared.push({status:'missing',hc:hc,osm:null,dist:null});
+  });
+
+  // ── One-to-one secondary match (OSM-only vs unselected HC) ────
+  var nvCands=[];
+  osmData.forEach(function(o,oi){
+    if(matchedOSM[o.id])return;
+    secondary.forEach(function(hc,hi){
+      var d=hav(o.lat,o.lon,parseFloat(hc.lat),parseFloat(hc.lng));if(d>300)return;
+      var ns=nsim(o.name,hc.name||''),sc=(1-d/300)*0.5+ns*0.5;
+      if(d<80||ns>0.7)nvCands.push({sc:sc,oi:oi,hi:hi});
+    });
+  });
+  nvCands.sort(function(a,b){return b.sc-a.sc;});
+  var usedNvHC={},partialForOI={};
+  nvCands.forEach(function(p){
+    if(usedNvHC[p.hi]||partialForOI[p.oi]!==undefined)return;
+    usedNvHC[p.hi]=true;partialForOI[p.oi]=secondary[p.hi];
+  });
+  osmData.forEach(function(o,oi){
+    if(matchedOSM[o.id])return;
+    compared.push({status:'osm-only',hc:null,osm:o,dist:null,hcPartial:partialForOI[oi]||null});
+  });
+
+  document.getElementById('shc').textContent=primary.length;
+  document.getElementById('sosm').textContent=osmData.length;
+  document.getElementById('smat').textContent=compared.filter(function(c){return c.status==='match';}).length;
+  document.getElementById('smis').textContent=compared.filter(function(c){return c.status==='missing';}).length;
+  document.getElementById('sonly').textContent=compared.filter(function(c){return c.status==='osm-only';}).length;
+  document.getElementById('rs').style.display='block';
+  renderTable();
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function renderTable(){
+  var ft=document.getElementById('ftype').value,sr=document.getElementById('srch').value.toLowerCase();
+  var showCity=ft!=='missing';
+  var rows=compared.filter(function(c){
+    if(ft!=='all'&&c.status!==ft)return false;
+    if(sr){var n=((c.hc&&c.hc.name)||(c.osm&&c.osm.name)||'').toLowerCase();var ci=((c.osm&&c.osm.tags&&c.osm.tags['addr:city'])||'').toLowerCase();if(!n.includes(sr)&&!ci.includes(sr))return false;}
+    return true;
+  });
+  var cTh=showCity?'<th>City</th>':'';
+  document.getElementById('thead').innerHTML='<tr><th style="width:110px">Status</th><th>Name</th>'+cTh+'<th>Coordinates</th><th>Links</th></tr>';
+  document.getElementById('tbody').innerHTML=rows.slice(0,500).map(function(c){
+    var name=esc((c.hc&&c.hc.name)||(c.osm&&c.osm.name)||'');
+    var city=esc((c.osm&&c.osm.tags&&c.osm.tags['addr:city'])||'');
+    var lat=c.hc?parseFloat(c.hc.lat).toFixed(5):(c.osm&&c.osm.lat?c.osm.lat.toFixed(5):'');
+    var lng=c.hc?parseFloat(c.hc.lng).toFixed(5):(c.osm&&c.osm.lon?c.osm.lon.toFixed(5):'');
+    var hcUrl=(c.hc&&c.hc.pretty_url)?'https://www.happycow.net/reviews/'+c.hc.pretty_url:'#';
+    var badge,actions;
+    if(c.status==='missing'){
+      badge='<span class="badge bm">Missing from OSM</span>';
+      var eu='https://www.openstreetmap.org/edit?lat='+lat+'&lon='+lng+'&zoom=18';
+      var jo='http://localhost:8111/load_and_zoom?left='+(parseFloat(lng)-0.002).toFixed(5)+'&right='+(parseFloat(lng)+0.002).toFixed(5)+'&top='+(parseFloat(lat)+0.002).toFixed(5)+'&bottom='+(parseFloat(lat)-0.002).toFixed(5);
+      actions='<a href="'+hcUrl+'" target="_blank">HappyCow</a> &middot; <a href="'+eu+'" target="_blank">Edit in iD</a> &middot; <a href="'+jo+'">JOSM</a>';
+    }else if(c.status==='match'){
+      badge='<span class="badge bf">Found ('+c.dist+'m)</span>';
+      actions='<a href="'+hcUrl+'" target="_blank">HappyCow</a> &middot; <a href="https://www.openstreetmap.org/'+c.osm.type+'/'+c.osm.id+'" target="_blank">OSM</a>';
+    }else{
+      badge='<span class="badge bo">OSM only</span>';
+      var osmUrl='https://www.openstreetmap.org/'+c.osm.type+'/'+c.osm.id;
+      var editUrl='https://www.openstreetmap.org/edit?'+c.osm.type+'='+c.osm.id;
+      actions='<a href="'+osmUrl+'" target="_blank">OSM</a> &middot; <a href="'+editUrl+'" target="_blank">Edit</a>';
+      if(c.hcPartial&&c.hcPartial.pretty_url){
+        var partialLabels={'vegan-rest':'Vegan restaurant','veg-rest':'Vegetarian restaurant','veg-opt-rest':'Veg-options restaurant','health-store':'Health store','veg-store':'Veg store','bakery':'Bakery','bnb':'B&B','delivery':'Delivery','catering':'Catering','org':'Organization','farmers-mkt':"Farmer's market",'food-truck':'Food truck','mkt-vendor':'Market vendor','ice-cream':'Ice cream','juice-bar':'Juice bar','professional':'Professional','coffee-tea':'Coffee & tea','spa':'Spa','other':'Other'};
+        var partialCat=partialLabels[c.hcPartial.hc_category]||c.hcPartial.hc_category||'other';
+        actions+=' &middot; <a href="https://www.happycow.net/reviews/'+c.hcPartial.pretty_url+'" target="_blank">HappyCow ('+partialCat+')</a>';
+      }
+    }
+    var cTd=showCity?'<td>'+city+'</td>':'';
+    return '<tr><td>'+badge+'</td><td>'+name+'</td>'+cTd+'<td style="font-size:12px;color:#666">'+lat+', '+lng+'</td><td style="white-space:nowrap">'+actions+'</td></tr>';
+  }).join('');
+  document.getElementById('rcount').textContent=rows.length+' rows'+(rows.length>500?' (first 500 shown)':'');
+}
+
+function exportCSV(){
+  var ft=document.getElementById('ftype').value,sr=document.getElementById('srch').value.toLowerCase();
+  var rows=compared.filter(function(c){
+    if(ft!=='all'&&c.status!==ft)return false;
+    if(sr){var n=((c.hc&&c.hc.name)||(c.osm&&c.osm.name)||'').toLowerCase();if(!n.includes(sr))return false;}
+    return true;
+  });
+  var lines=['status,name,city,lat,lon,happycow_id,osm_id,happycow_url,hc_category'];
+  rows.forEach(function(c){
+    var n=String((c.hc&&c.hc.name)||(c.osm&&c.osm.name)||'').replace(/"/g,'""');
+    var ci=String((c.osm&&c.osm.tags&&c.osm.tags['addr:city'])||'').replace(/"/g,'""');
+    var la=c.hc?parseFloat(c.hc.lat).toFixed(6):(c.osm&&c.osm.lat?c.osm.lat.toFixed(6):'');
+    var lo=c.hc?parseFloat(c.hc.lng).toFixed(6):(c.osm&&c.osm.lon?c.osm.lon.toFixed(6):'');
+    var hcUrl=(c.hc&&c.hc.pretty_url)?'https://www.happycow.net/reviews/'+c.hc.pretty_url
+      :(c.hcPartial&&c.hcPartial.pretty_url)?'https://www.happycow.net/reviews/'+c.hcPartial.pretty_url:'';
+    var hcCat=(c.hc&&c.hc.hc_category)||(c.hcPartial&&c.hcPartial.hc_category)||'';
+    lines.push('"'+c.status+'","'+n+'","'+ci+'",'+la+','+lo+','+((c.hc&&c.hc.id)||'')+','+((c.osm&&c.osm.id)||'')+',"'+hcUrl+'","'+hcCat+'"');
+  });
+  var blob=new Blob([lines.join('\n')],{type:'text/csv'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='happycow_osm.csv';a.click();
+}
+</script>
+</body>
+</html>
