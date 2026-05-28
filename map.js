@@ -1,5 +1,4 @@
 import { state } from './state.js'
-import { buildOSMScript } from './osm-tags.js'
 import { HC_SCRAPER_TEMPLATE } from './hc-scraper-template.js'
 
 export function calcStep(b) {
@@ -17,7 +16,6 @@ export function updateScripts() {
     .replace(/LAT_MIN/g, b[0]).replace(/LAT_MAX/g, b[2])
     .replace(/LNG_MIN/g, b[1]).replace(/LNG_MAX/g, b[3])
     .replace(/STEP/g, step)
-  document.getElementById('osm-script').textContent = buildOSMScript()
 }
 
 export function copyScript(preId, stepId, btn) {

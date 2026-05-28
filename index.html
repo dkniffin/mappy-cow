@@ -116,22 +116,10 @@
       <div class="sn" id="n5">5</div>
       <h2>Fetch OSM data</h2>
     </div>
-    <p style="font-size:14px;color:#555;margin-bottom:.75rem">Open <a href="https://www.openstreetmap.org"
-        target="_blank">openstreetmap.org</a> in a browser tab, open the console with <strong>F12 → Console</strong>,
-      paste the script and press Enter. It must be openstreetmap.org specifically — other sites will block the request.
-    </p>
-    <pre id="osm-script">Select an area and configure OSM tags above to generate the script.</pre>
-    <button id="copy-osm-btn" style="font-size:12px;padding:4px 10px">Copy script</button>
-  </div>
-
-  <!-- Step 6: Upload OSM JSON -->
-  <div class="card">
-    <div class="sh">
-      <div class="sn" id="n6">6</div>
-      <h2>Upload osm.json</h2>
-    </div>
-    <input type="file" id="osm-file" accept=".json">
-    <p class="prog" id="osm-stat"></p>
+    <p style="font-size:14px;color:#555;margin-bottom:.75rem">Fetches venues from the Overpass API using the tags
+      configured in step 1. Requires an area to be selected.</p>
+    <button id="fetch-osm-btn">Fetch OSM data</button>
+    <p id="osm-fetch-stat" style="font-size:13px;color:#555;margin-top:.5rem"></p>
   </div>
 
   <!-- Results -->

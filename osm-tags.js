@@ -40,10 +40,10 @@ export function addOSMTag(key, val) {
   list.appendChild(row)
 }
 
-export function buildOSMScript() {
-  if (!state.selectedBbox) return 'Select an area above to generate the script.'
+export function buildOverpassQuery() {
+  if (!state.selectedBbox) return null
   const tags = getOSMTags()
-  if (!tags.length) return 'Add at least one OSM tag above.'
+  if (!tags.length) return null
   const b = state.selectedBbox
   const isOr = document.getElementById('osm-or').checked
   const bbox = b.join(',')
@@ -68,28 +68,5 @@ export function buildOSMScript() {
   }
   queryLines.push(');')
   queryLines.push('out center;')
-  const query = queryLines.join('\n')
-  return [
-    '(async function(){',
-    '  var endpoints=[',
-    "    'https://overpass.openstreetmap.fr/api/interpreter',",
-    "    'https://overpass-api.de/api/interpreter',",
-    "    'https://lz4.overpass-api.de/api/interpreter'",
-    '  ];',
-    `  var q=${JSON.stringify(query)};`,
-    '  var elements=null;',
-    '  for(var i=0;i<endpoints.length;i++){',
-    '    try{',
-    '      console.log("Querying "+endpoints[i]+"...");',
-    "      var r=await fetch(endpoints[i],{method:'POST',body:'data='+encodeURIComponent(q)});",
-    '      var d=await r.json();',
-    '      if(d.elements){elements=d.elements;break;}',
-    "    }catch(e){console.warn('Failed:',e.message);}",
-    '  }',
-    "  if(!elements){console.error('All endpoints failed.');return;}",
-    "  var blob=new Blob([JSON.stringify(elements)],{type:'application/json'});",
-    "  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='osm.json';a.click();",
-    '  console.log("Done! "+elements.length+" OSM elements.");',
-    '})();'
-  ].join('\n')
+  return queryLines.join('\n')
 }
