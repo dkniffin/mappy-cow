@@ -2,6 +2,8 @@
 
 Compare [HappyCow](https://www.happycow.net) listings to [OpenStreetMap](https://www.openstreetmap.org) to find vegan/vegetarian venues missing from OSM.
 
+> **See also:** [MappyCow Extension](https://github.com/dkniffin/mappy-cow-extension) — a browser extension that does the same comparison automatically, directly on the HappyCow search map.
+
 ## Running locally
 
 ```
